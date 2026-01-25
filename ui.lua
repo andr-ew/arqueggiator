@@ -240,27 +240,35 @@ do
                 end
 
                 if crops.mode == 'input' then 
-                    local x, y, z = table.unpack(crops.args) 
-                    local idx = Grid.util.xy_to_index(props, x, y)
+                    local x_outer, y_outer, z = table.unpack(crops.args)
 
-                    if idx then 
-                        local seq = crops.get_state(props.state)
+                    if
+                        (x_outer >= props.x and x_outer <= view_width + props.x - 1)
+                        and (y_outer <= props.y and y_outer >= view_height - props.y + 1)
+                    then
+                        local x_inner = x_outer - props.x + 1 + view_x
+                        local y_inner = y_outer - props.y + 1 + view_y
+                        local idx = Grid.util.xy_to_index(props_inner, x_inner, y_inner)
 
-                        if z==1 then
-                            -- table.insert(seq, idx)
-                            -- table.sort(crops.get_state(props.state))
+                        if idx then 
+                            local seq = crops.get_state(props.state)
 
-                            local i = 1
-                            while seq[i] and (idx > seq[i]) do i = i + 1 end
+                            if z==1 then
+                                -- table.insert(seq, idx)
+                                -- table.sort(crops.get_state(props.state))
+
+                                local i = 1
+                                while seq[i] and (idx > seq[i]) do i = i + 1 end
+                                
+                                crops.insert_state_at(props.state, i, idx)
+                            else
+                                -- table.remove(seq, tab.key(held, idx))
+
+                                crops.remove_state_at(props.state, tab.key(seq, idx))
+                            end
                             
-                            crops.insert_state_at(props.state, i, idx)
-                        else
-                            -- table.remove(seq, tab.key(held, idx))
-
-                            crops.remove_state_at(props.state, tab.key(seq, idx))
+                            -- crops.set_state(props.state, v) 
                         end
-                        
-                        -- crops.set_state(props.state, v) 
                     end
                 elseif crops.mode == 'redraw' then 
                     local g = crops.handler 
@@ -271,15 +279,15 @@ do
                     for idx = 1, props.size do
                         local idx_seq = seq_contains(idx)
                             
-                        local lvl = 0
+                        local lvl = props.levels[2]
 
                         if idx_seq then
                             if idx_seq > 0 then
-                                if idx_seq == idx_step and gate then lvl = props.levels[3]
-                                else lvl = 0 end
-                            elseif idx_seq < 0 then
-                                if idx_seq == idx_step and gate then lvl = props.levels[2]
-                                else lvl = 0 end
+                                if idx_seq == idx_step and gate then lvl = props.levels[3] end
+                                -- else lvl = props.levels[2] end
+                            -- elseif idx_seq < 0 then
+                            --     if idx_seq == idx_step and gate then lvl = props.levels[2]
+                            --     else lvl = 0 end
                             end
 
                             local x_inner, y_inner = Grid.util.index_to_xy(
