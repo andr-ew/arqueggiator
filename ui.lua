@@ -185,7 +185,7 @@ do
                             local x_inner, y_inner = Grid.util.index_to_xy(
                                 props_inner, math.abs(idx)
                             )
-                            local x_outer = x_inner + props.x - 1 - view_x
+                            local x_outer = x_inner + props.x - 1 - view_x+(props.offset or 0)
                             local y_outer = y_inner + props.y - 1 - view_y
 
                             if
@@ -293,7 +293,7 @@ do
                             local x_inner, y_inner = Grid.util.index_to_xy(
                                 props_inner, math.abs(idx)
                             )
-                            local x_outer = x_inner + props.x - 1 - view_x
+                            local x_outer = x_inner + props.x - 1 - view_x+(props.offset or 0) 
                             local y_outer = y_inner + props.y - 1 - view_y
 
                             if
